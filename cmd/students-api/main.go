@@ -3,5 +3,5 @@ package main
 import "fmt"
 
 func main() {
-	fmt.Println("welcome to project")
+	fmt.Println("welcome to server")
 }
