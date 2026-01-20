@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/swarup-sourav-tripathy/students-api/internal/config"
+	"github.com/swarup-sourav-tripathy/students-api/internal/http/handlers/student"
 )
 
 func main() {
@@ -21,9 +22,7 @@ func main() {
 	// setup router
 	router := http.NewServeMux()
 
-	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("welcome!!"))
-	})
+	router.HandleFunc("POST /api/students", student.New())
 	// setup server
 	server := http.Server{
 		Addr:    cfg.Addr,
