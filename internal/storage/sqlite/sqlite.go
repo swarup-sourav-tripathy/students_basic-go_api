@@ -113,3 +113,64 @@ func (s *Sqlite) GetStudents() ([]types.Student, error) {
 
 	return students, nil
 }
+
+func (s *Sqlite) UpdateStudent(id int64, name string, email string, age int) (types.Student, error) {
+
+	var student types.Student
+
+	err := s.Db.QueryRow(
+		"SELECT id, name, email, age FROM students WHERE id = ? LIMIT 1",
+		id,
+	).Scan(&student.Id, &student.Name, &student.Email, &student.Age)
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return types.Student{}, fmt.Errorf("no student found with id %d", id)
+		}
+		return types.Student{}, err
+	}
+
+	stat, err := s.Db.Prepare(
+		"UPDATE students SET name = ?, email = ?, age = ? WHERE id = ?",
+	)
+	if err != nil {
+		return student, err 
+	}
+	defer stat.Close()
+
+	_, err = stat.Exec(name, email, age, id)
+	if err != nil {
+		return student, err
+	}
+
+	student.Name = name
+	student.Email = email
+	student.Age = age
+
+	return student, nil
+}
+
+
+func (s *Sqlite) DeleteStudent(id int64) error {
+	stat, err := s.Db.Prepare("DELETE FROM students WHERE id = ?")
+	if err != nil {
+		return err
+	}
+	defer stat.Close()
+
+	res, err := stat.Exec(id)
+	if err != nil {
+		return err
+	}
+
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("no student found with id %d", id)
+	}
+
+	return nil
+}
